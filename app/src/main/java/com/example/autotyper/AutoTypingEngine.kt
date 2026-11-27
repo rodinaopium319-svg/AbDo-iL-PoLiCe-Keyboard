@@ -215,6 +215,7 @@ class AutoTypingEngine(
 
         var activeLanguage = config.preferredLanguage
         var completedNormally = false
+        var pendingSentenceText = false
 
         activeJob = scope.launch {
             try {
@@ -232,7 +233,15 @@ class AutoTypingEngine(
                     val segment = segments[segIdx]
                     when (segment) {
                         is AutoScriptSegment.SingleUnit -> {
-                            val committed = target.commitTextChunk(segment.unit)
+                            // Sentence boundary: send the current sentence immediately
+                            // instead of typing a raw newline into the input box.
+                            val isSentenceBreak = segment.unit == "\n" || segment.unit == "\r"
+                            val committed = if (isSentenceBreak) {
+                                target.triggerAutoSend()
+                            } else {
+                                target.commitTextChunk(segment.unit)
+                            }
+                            pendingSentenceText = !isSentenceBreak
                             if (!committed) {
                                 pause(
                                     simulationSink = simulationSink,
@@ -295,6 +304,10 @@ class AutoTypingEngine(
                 }
 
                 if (isActive && _state.value.currentUnitIndex >= totalUnits) {
+                    if (pendingSentenceText) {
+                        target.triggerAutoSend()
+                        pendingSentenceText = false
+                    }
                     completedNormally = true
                     simulationSink?.onClearSimulation()
                     _state.value = _state.value.copy(
