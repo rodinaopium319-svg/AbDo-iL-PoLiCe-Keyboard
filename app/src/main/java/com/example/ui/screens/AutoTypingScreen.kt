@@ -87,6 +87,7 @@ fun AutoTypingScreen(
     settings: KeyboardSettings,
     onScriptDraftChange: (String) -> Unit,
     onSaveScript: () -> Unit,
+    onSaveSecretPhrase: (String) -> Unit,
     onScriptFieldFocusChange: (Boolean) -> Unit,
     onPlay: () -> Unit,
     onPause: () -> Unit,
@@ -103,6 +104,11 @@ fun AutoTypingScreen(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
+
+    var secretPhraseInput by remember(settings.secretCommandPhrase) {
+        mutableStateOf(settings.secretCommandPhrase)
+    }
+    val isSecretPhraseValid = secretPhraseInput.trim().isNotEmpty()
 
     var customSpeedInput by remember(settings.autoTypingSpeedMs) {
         mutableStateOf(settings.autoTypingSpeedMs.toString())
@@ -441,23 +447,49 @@ fun AutoTypingScreen(
                             shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Shield,
-                                    contentDescription = "الكلمة السرية",
-                                    tint = MaterialTheme.colorScheme.primary
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Shield,
+                                        contentDescription = "الكلمة السرية",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = "التحكم الصامت بالكلمة السرية: اكتب الكلمة داخل أي تطبيق للتشغيل، ثم اكتبها ثانية للإيقاف المؤقت، وثالثة للاستكمال من نفس الموضع دون ظهورها في النص.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                OutlinedTextField(
+                                    value = secretPhraseInput,
+                                    onValueChange = { secretPhraseInput = it },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("secret_phrase_input"),
+                                    singleLine = true,
+                                    placeholder = { Text("الكلمة السرية") },
+                                    shape = RoundedCornerShape(12.dp)
                                 )
-                                Text(
-                                    text = "التحكم الصامت بالكلمة السرية: اكتب Abdo il police داخل أي تطبيق للتشغيل، ثم اكتبها ثانية للإيقاف المؤقت، وثالثة للاستكمال من نفس الموضع دون ظهورها في النص.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Button(
+                                    onClick = { onSaveSecretPhrase(secretPhraseInput) },
+                                    enabled = isSecretPhraseValid && secretPhraseInput.trim() != settings.secretCommandPhrase,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(44.dp)
+                                        .testTag("save_secret_phrase_button")
+                                ) {
+                                    Icon(Icons.Filled.Save, contentDescription = "حفظ كلمة السر", modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("حفظ كلمة السر")
+                                }
                             }
                         }
                     }

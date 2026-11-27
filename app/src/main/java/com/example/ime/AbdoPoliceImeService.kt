@@ -62,10 +62,12 @@ open class AbdoPoliceImeService : InputMethodService(), AbdoKeyboardView.Listene
         // Eagerly load settings and shortcuts into memory and keep them synced
         serviceScope.launch {
             settingsRepository.loadOnce()
+            secretCommandDetector.commandPhrase = settingsRepository.cachedSettings.secretCommandPhrase
             keyboardView?.applySettings(settingsRepository.cachedSettings)
         }
         serviceScope.launch {
             settingsRepository.settingsFlow.collect { latest ->
+                secretCommandDetector.commandPhrase = latest.secretCommandPhrase
                 keyboardView?.applySettings(latest)
             }
         }

@@ -310,6 +310,7 @@ fun AbdoPoliceAppContent(viewModel: MainViewModel) {
                         settings = settings,
                         onScriptDraftChange = viewModel::updateScriptDraft,
                         onSaveScript = viewModel::saveScriptNow,
+                        onSaveSecretPhrase = viewModel::setSecretCommandPhrase,
                         onScriptFieldFocusChange = viewModel::setScriptFieldFocused,
                         onPlay = viewModel::startAutoTyping,
                         onPause = viewModel::pauseAutoTyping,

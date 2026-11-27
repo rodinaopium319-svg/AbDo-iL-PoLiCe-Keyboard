@@ -26,7 +26,8 @@ data class KeyboardSettings(
     val fastPasteEnabled: Boolean = true,
     val fastPasteMinRepeatCount: Int = 10,
     val autoSendAfterPaste: Boolean = false,
-    val liveSimulationEnabled: Boolean = true
+    val liveSimulationEnabled: Boolean = true,
+    val secretCommandPhrase: String = "Abdo il police"
 ) {
     companion object {
         val SPEED_PRESETS_MS = listOf(20, 25, 30, 40, 50, 100)

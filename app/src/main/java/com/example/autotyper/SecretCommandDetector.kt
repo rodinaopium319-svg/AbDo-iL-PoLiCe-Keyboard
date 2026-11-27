@@ -11,14 +11,24 @@ package com.example.autotyper
  * - No sound, vibration, toast, or visual keyboard jitter is emitted on discovery.
  */
 class SecretCommandDetector(
-    val commandPhrase: String = DEFAULT_COMMAND
+    commandPhrase: String = DEFAULT_COMMAND
 ) {
+    /** Active secret command. Updating it clears any partially typed match. */
+    @Volatile
+    var commandPhrase: String = commandPhrase
+        set(value) {
+            val clean = value.trim().ifBlank { DEFAULT_COMMAND }
+            field = clean
+            lowerCommand = clean.lowercase()
+            pendingBuffer.setLength(0)
+        }
     companion object {
         const val DEFAULT_COMMAND = "Abdo il police"
     }
 
-    private val lowerCommand = commandPhrase.lowercase()
-    private val pendingBuffer = StringBuilder(commandPhrase.length)
+    @Volatile
+    private var lowerCommand = commandPhrase.trim().ifBlank { DEFAULT_COMMAND }.lowercase()
+    private val pendingBuffer = StringBuilder(64)
 
     sealed interface DetectionOutcome {
         /** Keystroke was buffered as a potential prefix of the secret command; commit nothing yet. */

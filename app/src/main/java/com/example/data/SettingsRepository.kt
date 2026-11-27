@@ -40,6 +40,7 @@ class SettingsRepository(private val context: Context) {
         val FAST_PASTE_MIN_REPEAT = intPreferencesKey("fast_paste_min_repeat")
         val AUTO_SEND_AFTER_PASTE = booleanPreferencesKey("auto_send_after_paste")
         val LIVE_SIMULATION_ENABLED = booleanPreferencesKey("live_simulation_enabled")
+        val SECRET_COMMAND_PHRASE = stringPreferencesKey("secret_command_phrase")
     }
 
     val settingsFlow: Flow<KeyboardSettings> = context.settingsDataStore.data.map { prefs ->
@@ -72,6 +73,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.FAST_PASTE_MIN_REPEAT] = next.fastPasteMinRepeatCount
             prefs[Keys.AUTO_SEND_AFTER_PASTE] = next.autoSendAfterPaste
             prefs[Keys.LIVE_SIMULATION_ENABLED] = next.liveSimulationEnabled
+            prefs[Keys.SECRET_COMMAND_PHRASE] = next.secretCommandPhrase
         }
     }
 
@@ -114,7 +116,8 @@ class SettingsRepository(private val context: Context) {
             fastPasteEnabled = prefs[Keys.FAST_PASTE_ENABLED] ?: true,
             fastPasteMinRepeatCount = prefs[Keys.FAST_PASTE_MIN_REPEAT] ?: 10,
             autoSendAfterPaste = prefs[Keys.AUTO_SEND_AFTER_PASTE] ?: false,
-            liveSimulationEnabled = prefs[Keys.LIVE_SIMULATION_ENABLED] ?: true
+            liveSimulationEnabled = prefs[Keys.LIVE_SIMULATION_ENABLED] ?: true,
+            secretCommandPhrase = prefs[Keys.SECRET_COMMAND_PHRASE] ?: "Abdo il police"
         ).sanitized()
     }
 
@@ -147,6 +150,7 @@ class SettingsRepository(private val context: Context) {
             KeyboardSettings.MIN_FONT_SP,
             KeyboardSettings.MAX_FONT_SP
         ),
-        letterClarity = letterClarity.coerceIn(1, 3)
+        letterClarity = letterClarity.coerceIn(1, 3),
+        secretCommandPhrase = secretCommandPhrase.trim().ifBlank { "Abdo il police" }
     )
 }

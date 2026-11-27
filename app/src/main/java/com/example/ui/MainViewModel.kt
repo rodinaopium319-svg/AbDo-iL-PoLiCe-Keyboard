@@ -249,7 +249,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             val started = typingController.start()
             if (!started) {
-                sendEvent(UiEvent.ShowMessage("تعذر التشغيل: فعّل مربع الاختبار أو اكتب Abdo il police داخل أي تطبيق"))
+                sendEvent(UiEvent.ShowMessage("تعذر التشغيل: فعّل مربع الاختبار أو اكتب ${settingsRepository.cachedSettings.secretCommandPhrase} داخل أي تطبيق"))
             }
         }
     }
@@ -286,6 +286,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 scriptDraftDirty = false
             }
             typingController.restart()
+        }
+    }
+
+    fun setSecretCommandPhrase(phrase: String) {
+        val clean = phrase.trim()
+        if (clean.isEmpty()) {
+            sendEvent(UiEvent.ShowMessage("أدخل كلمة سر صحيحة"))
+            return
+        }
+        viewModelScope.launch {
+            settingsRepository.updateSettings { it.copy(secretCommandPhrase = clean) }
+            sendEvent(UiEvent.ShowMessage("تم حفظ كلمة السر"))
         }
     }
 
