@@ -115,7 +115,7 @@ object KeyboardLayouts {
             charKey(it, arabicAlternates[it].orEmpty())
         }
         val row3 = buildList {
-            listOf("ظ", "ط", "ذ", "د", "ز", "ر", "و", "ة", "ت").forEach {
+            listOf("ظ", "ط", "ذ", "د", "ز", "ر", "و", "ة", "ث").forEach {
                 add(charKey(it, arabicAlternates[it].orEmpty()))
             }
             add(KeySpec(KeyAction.Backspace, "⌫", weight = 1f, isModifier = true))

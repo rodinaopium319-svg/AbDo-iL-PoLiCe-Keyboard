@@ -181,10 +181,25 @@ class AbdoKeyboardView @JvmOverloads constructor(
         }
     }
 
+    private var navBarBottomPx = 0
+
+    override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
+        val bottom = if (android.os.Build.VERSION.SDK_INT >= 30) {
+            insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
+        } else {
+            0
+        }
+        if (bottom != navBarBottomPx) {
+            navBarBottomPx = bottom
+            requestLayout()
+        }
+        return super.onApplyWindowInsets(insets)
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val desiredWidth = MeasureSpec.getSize(widthMeasureSpec)
         val keyboardHeightPx = (settings.keyboardHeightDp * density).toInt()
-        val totalHeight = keyboardHeightPx + headerHeightPx.toInt()
+        val totalHeight = keyboardHeightPx + headerHeightPx.toInt() + navBarBottomPx
         setMeasuredDimension(desiredWidth, totalHeight)
     }
 
@@ -217,7 +232,7 @@ class AbdoKeyboardView @JvmOverloads constructor(
         val usableW = totalW * widthFraction
         val startX = (totalW - usableW) * 0.5f
 
-        val bottomPad = 6f * density
+        val bottomPad = 6f * density + navBarBottomPx
         val topPad = 4f * density
         val keysAreaTop = headerH + topPad
         val keysAreaH = (totalH - keysAreaTop - bottomPad).coerceAtLeast(100f)
